@@ -265,3 +265,13 @@ create policy "reviewers update submissions" on submissions for update using (is
 create policy "reviewers read reviewers" on reviewers   for select using (is_reviewer());
 create policy "reviewers read audit"     on audit_log   for select using (is_reviewer());
 create policy "reviewers read runs"      on ingest_runs for select using (is_reviewer());
+
+-- Explicit table privileges (row-level security above still decides which rows).
+-- Don't rely on Supabase's default grants, which newer projects may not apply.
+grant usage on schema public to anon, authenticated, service_role;
+grant select on members, bills, documents, evidence, published_evidence, member_bill_stance to anon, authenticated;
+grant insert on submissions to anon, authenticated;
+grant update on evidence, submissions to authenticated;
+grant select on submissions, reviewers, audit_log, ingest_runs to authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to anon, authenticated, service_role;
